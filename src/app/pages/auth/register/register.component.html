@@ -1,0 +1,74 @@
+<div class="register-page">
+  <div class="register-card">
+    <div class="card-header">
+      <div class="logo-icon">
+        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+      </div>
+      <div>
+        <h1>نظام الموارد البشرية</h1>
+        <p>HR Management System</p>
+      </div>
+    </div>
+
+    <div class="form-title">
+      <h2>إنشاء حساب جديد</h2>
+      <p>أدخل بياناتك لإنشاء حساب</p>
+    </div>
+
+    <div class="alert alert-success" *ngIf="successMessage">
+      <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg>
+      {{ successMessage }}
+    </div>
+
+    <div class="alert alert-error" *ngIf="errorMessage">
+      <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+      {{ errorMessage }}
+    </div>
+
+    <form [formGroup]="registerForm" (ngSubmit)="onSubmit()" novalidate>
+      <div class="form-group">
+        <label for="username">اسم المستخدم</label>
+        <input id="username" type="text" formControlName="username" placeholder="أدخل اسم المستخدم"
+          [class.is-invalid]="username?.invalid && username?.touched" />
+        <div class="invalid-feedback" *ngIf="username?.invalid && username?.touched">
+          <span *ngIf="username?.errors?.['required']">اسم المستخدم مطلوب</span>
+          <span *ngIf="username?.errors?.['minlength']">يجب أن يكون 3 أحرف على الأقل</span>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label for="password">كلمة المرور</label>
+        <input id="password" type="password" formControlName="password" placeholder="أدخل كلمة المرور"
+          [class.is-invalid]="password?.invalid && password?.touched" />
+        <div class="invalid-feedback" *ngIf="password?.invalid && password?.touched">
+          <span *ngIf="password?.errors?.['required']">كلمة المرور مطلوبة</span>
+          <span *ngIf="password?.errors?.['minlength']">يجب أن تكون 6 أحرف على الأقل</span>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label for="role">الدور الوظيفي</label>
+        <select id="role" formControlName="role" [class.is-invalid]="role?.invalid && role?.touched">
+          <option value="">اختر الدور الوظيفي</option>
+          <option value="admin">مدير النظام</option>
+          <option value="hr">موظف الموارد البشرية</option>
+          <option value="manager">مدير</option>
+          <option value="user">مستخدم عادي</option>
+        </select>
+        <div class="invalid-feedback" *ngIf="role?.invalid && role?.touched">
+          الدور الوظيفي مطلوب
+        </div>
+      </div>
+
+      <button type="submit" class="btn btn-primary btn-full" [disabled]="loading">
+        <span class="spinner" *ngIf="loading"></span>
+        <svg *ngIf="!loading" xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="8.5" cy="7" r="4"/><line x1="20" y1="8" x2="20" y2="14"/><line x1="23" y1="11" x2="17" y2="11"/></svg>
+        {{ loading ? 'جاري الإنشاء...' : 'إنشاء الحساب' }}
+      </button>
+    </form>
+
+    <div class="form-footer">
+      <p>لديك حساب بالفعل؟ <a routerLink="/auth/login">تسجيل الدخول</a></p>
+    </div>
+  </div>
+</div>

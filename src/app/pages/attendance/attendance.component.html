@@ -1,0 +1,105 @@
+<div class="page" dir="rtl">
+  <div class="page-header">
+    <div>
+      <h1>رفع ملف الحضور</h1>
+      <p>رفع ملف Excel أو CSV الخاص ببيانات الحضور والانصراف</p>
+    </div>
+  </div>
+
+  <!-- Alerts -->
+  <div class="alert alert-success" *ngIf="successMessage">
+    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg>
+    {{ successMessage }}
+  </div>
+  <div class="alert alert-error" *ngIf="errorMessage">
+    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+    {{ errorMessage }}
+  </div>
+
+  <!-- Upload Card -->
+  <div class="upload-card">
+    <!-- Drop Zone -->
+    <div
+      class="drop-zone"
+      [class.dragging]="isDragging"
+      [class.has-file]="selectedFile"
+      (dragover)="onDragOver($event)"
+      (dragleave)="onDragLeave()"
+      (drop)="onDrop($event)"
+    >
+      <ng-container *ngIf="!selectedFile">
+        <div class="drop-icon">
+          <svg xmlns="http://www.w3.org/2000/svg" width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+        </div>
+        <h3>اسحب وأفلت الملف هنا</h3>
+        <p>أو انقر لاختيار الملف</p>
+        <label class="btn btn-outline file-label">
+          <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+          اختيار ملف
+          <input type="file" accept=".xlsx,.xls,.csv" (change)="onFileSelected($event)" hidden />
+        </label>
+        <p class="file-hint">الصيغ المدعومة: Excel (.xlsx, .xls) أو CSV</p>
+      </ng-container>
+
+      <ng-container *ngIf="selectedFile">
+        <div class="file-preview">
+          <div class="file-icon">
+            <svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10 9 9 9 8 9"/></svg>
+          </div>
+          <div class="file-details">
+            <span class="file-name">{{ selectedFile.name }}</span>
+            <span class="file-size">{{ formatFileSize(selectedFile.size) }}</span>
+          </div>
+          <button class="remove-btn" (click)="removeFile()">
+            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+          </button>
+        </div>
+      </ng-container>
+    </div>
+
+    <!-- Upload Button -->
+    <div class="upload-actions" *ngIf="selectedFile">
+      <button class="btn btn-primary" (click)="uploadFile()" [disabled]="uploading">
+        <span class="spinner-sm" *ngIf="uploading"></span>
+        <svg *ngIf="!uploading" xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+        {{ uploading ? 'جاري الرفع...' : 'رفع الملف' }}
+      </button>
+      <button class="btn btn-outline" (click)="removeFile()" [disabled]="uploading">إلغاء</button>
+    </div>
+  </div>
+
+  <!-- Instructions -->
+  <div class="instructions-card">
+    <h3>تعليمات رفع الملف</h3>
+    <div class="instructions-grid">
+      <div class="instruction-item">
+        <div class="inst-num">1</div>
+        <div>
+          <strong>تنسيق الملف</strong>
+          <p>يجب أن يكون الملف بصيغة Excel (.xlsx أو .xls) أو CSV</p>
+        </div>
+      </div>
+      <div class="instruction-item">
+        <div class="inst-num">2</div>
+        <div>
+          <strong>أعمدة الملف</strong>
+          <p>يجب أن يحتوي الملف على: رقم الموظف، التاريخ، وقت الحضور، وقت الانصراف</p>
+        </div>
+      </div>
+      <div class="instruction-item">
+        <div class="inst-num">3</div>
+        <div>
+          <strong>حجم الملف</strong>
+          <p>الحد الأقصى لحجم الملف هو 10 ميجابايت</p>
+        </div>
+      </div>
+      <div class="instruction-item">
+        <div class="inst-num">4</div>
+        <div>
+          <strong>التحقق من البيانات</strong>
+          <p>سيتم التحقق من صحة البيانات تلقائياً بعد الرفع</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

@@ -1,0 +1,148 @@
+<div class="dashboard">
+  <!-- Welcome -->
+  <div class="welcome-bar">
+    <div>
+      <h1>مرحباً، {{ username }} 👋</h1>
+      <p>إليك ملخص نظام الموارد البشرية اليوم</p>
+    </div>
+    <div class="welcome-date">
+      <span>{{ today | date:'EEEE، d MMMM y' : '' : 'ar' }}</span>
+    </div>
+  </div>
+
+  <!-- Stats Cards -->
+  <div class="stats-grid" *ngIf="!loading">
+    <div class="stat-card blue">
+      <div class="stat-icon">
+        <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+      </div>
+      <div class="stat-info">
+        <span class="stat-value">{{ stats.total }}</span>
+        <span class="stat-label">إجمالي الموظفين</span>
+      </div>
+    </div>
+
+    <div class="stat-card red">
+      <div class="stat-icon">
+        <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+      </div>
+      <div class="stat-info">
+        <span class="stat-value">{{ stats.alerts }}</span>
+        <span class="stat-label">تنبيهات الإقامة</span>
+      </div>
+    </div>
+
+    <div class="stat-card green">
+      <div class="stat-icon">
+        <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+      </div>
+      <div class="stat-info">
+        <span class="stat-value">{{ stats.avgSalary | number }}</span>
+        <span class="stat-label">متوسط الراتب (ر.س)</span>
+      </div>
+    </div>
+
+    <div class="stat-card purple">
+      <div class="stat-icon">
+        <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+      </div>
+      <div class="stat-info">
+        <span class="stat-value">{{ stats.newThisMonth }}</span>
+        <span class="stat-label">موظفون جدد هذا الشهر</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Loading -->
+  <div class="loading-state" *ngIf="loading">
+    <div class="spinner"></div>
+    <p>جاري تحميل البيانات...</p>
+  </div>
+
+  <!-- Content Grid -->
+  <div class="content-grid" *ngIf="!loading">
+    <!-- Recent Employees -->
+    <div class="card">
+      <div class="card-header">
+        <h3>آخر الموظفين المضافين</h3>
+        <a routerLink="/employees" class="view-all">عرض الكل</a>
+      </div>
+      <div class="table-wrapper">
+        <table class="data-table" *ngIf="getRecentEmployees().length > 0; else noData">
+          <thead>
+            <tr>
+              <th>الاسم</th>
+              <th>الراتب</th>
+              <th>تاريخ التوظيف</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let emp of getRecentEmployees()">
+              <td>
+                <div class="emp-name">
+                  <div class="emp-avatar">{{ emp.name?.charAt(0) }}</div>
+                  {{ emp.name }}
+                </div>
+              </td>
+              <td>{{ emp.salary | number }} ر.س</td>
+              <td>{{ emp.hireDate | date:'dd/MM/yyyy' }}</td>
+            </tr>
+          </tbody>
+        </table>
+        <ng-template #noData>
+          <div class="empty-state">
+            <p>لا توجد بيانات موظفين</p>
+          </div>
+        </ng-template>
+      </div>
+    </div>
+
+    <!-- Iqama Alerts -->
+    <div class="card">
+      <div class="card-header">
+        <h3>تنبيهات الإقامة</h3>
+        <a routerLink="/iqama-alerts" class="view-all">عرض الكل</a>
+      </div>
+      <div class="alerts-list" *ngIf="alerts.length > 0; else noAlerts">
+        <div class="alert-item" *ngFor="let emp of alerts.slice(0, 5)">
+          <div class="alert-info">
+            <span class="alert-name">{{ emp.name }}</span>
+            <span class="alert-date">{{ emp.iqamaExpiryDate | date:'dd/MM/yyyy' }}</span>
+          </div>
+          <span class="alert-badge" [class]="getAlertClass(getDaysUntilExpiry(emp.iqamaExpiryDate))">
+            {{ getDaysUntilExpiry(emp.iqamaExpiryDate) <= 0 ? 'منتهية' : getDaysUntilExpiry(emp.iqamaExpiryDate) + ' يوم' }}
+          </span>
+        </div>
+      </div>
+      <ng-template #noAlerts>
+        <div class="empty-state success">
+          <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg>
+          <p>لا توجد تنبيهات إقامة</p>
+        </div>
+      </ng-template>
+    </div>
+  </div>
+
+  <!-- Quick Actions -->
+  <div class="quick-actions" *ngIf="!loading">
+    <h3>الإجراءات السريعة</h3>
+    <div class="actions-grid">
+      <a routerLink="/employees" class="action-btn">
+        <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="8.5" cy="7" r="4"/><line x1="20" y1="8" x2="20" y2="14"/><line x1="23" y1="11" x2="17" y2="11"/></svg>
+        إضافة موظف
+      </a>
+      <a routerLink="/payroll" class="action-btn">
+        <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="1" y="4" width="22" height="16" rx="2" ry="2"/><line x1="1" y1="10" x2="23" y2="10"/></svg>
+        توليد الرواتب
+      </a>
+      <a routerLink="/attendance" class="action-btn">
+        <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+        رفع الحضور
+      </a>
+      <a routerLink="/iqama-alerts" class="action-btn">
+        <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+        تنبيهات الإقامة
+      </a>
+    </div>
+  </div>
+</div>

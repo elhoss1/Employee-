@@ -1,0 +1,130 @@
+.page { direction: rtl; }
+.page-header { margin-bottom: 1.5rem; }
+.page-header h1 { font-size: 1.5rem; font-weight: 800; color: #0f172a; margin-bottom: 0.25rem; }
+.page-header p { color: #64748b; font-size: 0.875rem; }
+
+.generate-card {
+  background: white;
+  border-radius: 0.75rem;
+  border: 1px solid #e2e8f0;
+  padding: 1.25rem 1.5rem;
+  margin-bottom: 1.25rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 1rem;
+}
+
+.generate-info {
+  display: flex;
+  align-items: center;
+  gap: 0.875rem;
+  color: #1d4ed8;
+}
+
+.generate-info h3 { font-size: 0.9rem; font-weight: 700; color: #0f172a; margin-bottom: 0.2rem; }
+.generate-info p { font-size: 0.8rem; color: #64748b; }
+
+.generate-controls {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+}
+
+.generate-controls select {
+  height: 2.5rem;
+  padding: 0 0.75rem;
+  border: 1.5px solid #e2e8f0;
+  border-radius: 0.5rem;
+  font-size: 0.875rem;
+  color: #1e293b;
+  background: white;
+  font-family: 'Cairo', sans-serif;
+  cursor: pointer;
+  direction: rtl;
+}
+
+.generate-controls select:focus { outline: none; border-color: #3b82f6; }
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  padding: 0 1.25rem;
+  height: 2.5rem;
+  border-radius: 0.5rem;
+  font-size: 0.875rem;
+  font-weight: 600;
+  cursor: pointer;
+  border: none;
+  transition: all 0.2s;
+  font-family: 'Cairo', sans-serif;
+  white-space: nowrap;
+}
+
+.btn-primary { background: #1e40af; color: white; }
+.btn-primary:hover:not(:disabled) { background: #1d4ed8; }
+.btn-primary:disabled { opacity: 0.7; cursor: not-allowed; }
+
+.spinner-sm {
+  width: 0.875rem;
+  height: 0.875rem;
+  border: 2px solid rgba(255,255,255,0.3);
+  border-top-color: white;
+  border-radius: 50%;
+  animation: spin 0.8s linear infinite;
+}
+
+@keyframes spin { to { transform: rotate(360deg); } }
+
+.alert {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.75rem 1rem;
+  border-radius: 0.5rem;
+  font-size: 0.875rem;
+  margin-bottom: 1rem;
+}
+
+.alert-success { background: #f0fdf4; color: #16a34a; border: 1px solid #bbf7d0; }
+.alert-error { background: #fef2f2; color: #dc2626; border: 1px solid #fecaca; }
+
+.loading-state { display: flex; flex-direction: column; align-items: center; padding: 4rem; gap: 1rem; color: #64748b; }
+.spinner { width: 2.5rem; height: 2.5rem; border: 3px solid #e2e8f0; border-top-color: #3b82f6; border-radius: 50%; animation: spin 0.8s linear infinite; }
+
+.table-card { background: white; border-radius: 0.75rem; border: 1px solid #e2e8f0; overflow: hidden; }
+
+.table-summary {
+  display: flex;
+  gap: 2rem;
+  padding: 0.875rem 1.25rem;
+  background: #f8fafc;
+  border-bottom: 1px solid #e2e8f0;
+  font-size: 0.875rem;
+  color: #475569;
+  flex-wrap: wrap;
+}
+
+.table-summary strong { color: #0f172a; font-weight: 700; }
+
+.table-wrapper { overflow-x: auto; }
+
+.data-table { width: 100%; border-collapse: collapse; font-size: 0.875rem; white-space: nowrap; }
+.data-table th { background: #f8fafc; padding: 0.875rem 1rem; text-align: right; font-weight: 600; color: #475569; font-size: 0.8rem; border-bottom: 1px solid #e2e8f0; }
+.data-table td { padding: 0.875rem 1rem; color: #334155; border-bottom: 1px solid #f1f5f9; vertical-align: middle; }
+.data-table tr:last-child td { border-bottom: none; }
+.data-table tr:hover td { background: #f8fafc; }
+
+.row-num { color: #94a3b8; font-size: 0.8rem; }
+
+.emp-name { display: flex; align-items: center; gap: 0.625rem; font-weight: 600; color: #0f172a; }
+.emp-avatar { width: 2rem; height: 2rem; border-radius: 50%; background: #dbeafe; color: #1d4ed8; display: flex; align-items: center; justify-content: center; font-size: 0.75rem; font-weight: 700; flex-shrink: 0; }
+
+.deduction { color: #dc2626; font-weight: 600; }
+.net-salary { color: #16a34a; font-weight: 700; }
+
+.empty-state { display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 4rem; color: #94a3b8; gap: 1rem; font-size: 0.875rem; text-align: center; }

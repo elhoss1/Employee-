@@ -1,0 +1,166 @@
+<div class="page" dir="rtl">
+  <!-- Page Header -->
+  <div class="page-header">
+    <div>
+      <h1>إدارة الموظفين</h1>
+      <p>إضافة وتعديل وحذف بيانات الموظفين</p>
+    </div>
+    <button class="btn btn-primary" (click)="openAddModal()">
+      <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+      إضافة موظف
+    </button>
+  </div>
+
+  <!-- Alerts -->
+  <div class="alert alert-success" *ngIf="successMessage">
+    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg>
+    {{ successMessage }}
+  </div>
+  <div class="alert alert-error" *ngIf="errorMessage">
+    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+    {{ errorMessage }}
+  </div>
+
+  <!-- Search & Stats -->
+  <div class="toolbar">
+    <div class="search-box">
+      <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+      <input type="text" placeholder="بحث باسم الموظف..." (input)="onSearch($event)" />
+    </div>
+    <span class="count-badge">{{ filteredEmployees.length }} موظف</span>
+  </div>
+
+  <!-- Loading -->
+  <div class="loading-state" *ngIf="loading">
+    <div class="spinner"></div>
+    <p>جاري تحميل بيانات الموظفين...</p>
+  </div>
+
+  <!-- Table -->
+  <div class="table-card" *ngIf="!loading">
+    <div class="table-wrapper">
+      <table class="data-table" *ngIf="filteredEmployees.length > 0; else noData">
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>اسم الموظف</th>
+            <th>تاريخ الميلاد</th>
+            <th>تاريخ التوظيف</th>
+            <th>انتهاء الإقامة</th>
+            <th>الراتب</th>
+            <th>أيام الإجازة</th>
+            <th>الإجراءات</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let emp of filteredEmployees; let i = index">
+            <td class="row-num">{{ i + 1 }}</td>
+            <td>
+              <div class="emp-name">
+                <div class="emp-avatar">{{ emp.name?.charAt(0) }}</div>
+                {{ emp.name }}
+              </div>
+            </td>
+            <td>{{ emp.birthDate | date:'dd/MM/yyyy' }}</td>
+            <td>{{ emp.hireDate | date:'dd/MM/yyyy' }}</td>
+            <td>{{ emp.iqamaExpiryDate | date:'dd/MM/yyyy' }}</td>
+            <td class="salary">{{ emp.salary | number }} ر.س</td>
+            <td>{{ emp.vacationDays }} يوم</td>
+            <td>
+              <div class="actions">
+                <button class="btn-icon edit" (click)="openEditModal(emp)" title="تعديل">
+                  <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+                </button>
+                <button class="btn-icon delete" (click)="deleteEmployee(emp.id)" [disabled]="deleting === emp.id" title="حذف">
+                  <span *ngIf="deleting === emp.id" class="mini-spinner"></span>
+                  <svg *ngIf="deleting !== emp.id" xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg>
+                </button>
+              </div>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+      <ng-template #noData>
+        <div class="empty-state">
+          <svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+          <p>لا توجد موظفون</p>
+          <button class="btn btn-primary" (click)="openAddModal()">إضافة أول موظف</button>
+        </div>
+      </ng-template>
+    </div>
+  </div>
+</div>
+
+<!-- Modal -->
+<div class="modal-backdrop" *ngIf="showModal" (click)="closeModal()">
+  <div class="modal" (click)="$event.stopPropagation()">
+    <div class="modal-header">
+      <h2>{{ isEditMode ? 'تعديل بيانات الموظف' : 'إضافة موظف جديد' }}</h2>
+      <button class="modal-close" (click)="closeModal()">
+        <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </button>
+    </div>
+
+    <div class="modal-body">
+      <div class="alert alert-error" *ngIf="errorMessage">{{ errorMessage }}</div>
+
+      <form [formGroup]="employeeForm" (ngSubmit)="onSubmit()" novalidate>
+        <div class="form-row">
+          <div class="form-group">
+            <label>اسم الموظف *</label>
+            <input type="text" formControlName="name" placeholder="أدخل الاسم الكامل"
+              [class.is-invalid]="f['name'].invalid && f['name'].touched" />
+            <div class="invalid-feedback" *ngIf="f['name'].invalid && f['name'].touched">
+              <span *ngIf="f['name'].errors?.['required']">الاسم مطلوب</span>
+              <span *ngIf="f['name'].errors?.['minlength']">يجب أن يكون حرفين على الأقل</span>
+            </div>
+          </div>
+          <div class="form-group">
+            <label>الراتب الأساسي *</label>
+            <input type="number" formControlName="salary" placeholder="0"
+              [class.is-invalid]="f['salary'].invalid && f['salary'].touched" />
+            <div class="invalid-feedback" *ngIf="f['salary'].invalid && f['salary'].touched">الراتب مطلوب</div>
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label>تاريخ الميلاد *</label>
+            <input type="date" formControlName="birthDate"
+              [class.is-invalid]="f['birthDate'].invalid && f['birthDate'].touched" />
+            <div class="invalid-feedback" *ngIf="f['birthDate'].invalid && f['birthDate'].touched">التاريخ مطلوب</div>
+          </div>
+          <div class="form-group">
+            <label>تاريخ التوظيف *</label>
+            <input type="date" formControlName="hireDate"
+              [class.is-invalid]="f['hireDate'].invalid && f['hireDate'].touched" />
+            <div class="invalid-feedback" *ngIf="f['hireDate'].invalid && f['hireDate'].touched">التاريخ مطلوب</div>
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label>تاريخ انتهاء الإقامة *</label>
+            <input type="date" formControlName="iqamaExpiryDate"
+              [class.is-invalid]="f['iqamaExpiryDate'].invalid && f['iqamaExpiryDate'].touched" />
+            <div class="invalid-feedback" *ngIf="f['iqamaExpiryDate'].invalid && f['iqamaExpiryDate'].touched">التاريخ مطلوب</div>
+          </div>
+          <div class="form-group">
+            <label>أيام الإجازة السنوية *</label>
+            <input type="number" formControlName="vacationDays" placeholder="0"
+              [class.is-invalid]="f['vacationDays'].invalid && f['vacationDays'].touched" />
+            <div class="invalid-feedback" *ngIf="f['vacationDays'].invalid && f['vacationDays'].touched">أيام الإجازة مطلوبة</div>
+          </div>
+        </div>
+
+        <div class="modal-footer">
+          <button type="button" class="btn btn-outline" (click)="closeModal()">إلغاء</button>
+          <button type="submit" class="btn btn-primary" [disabled]="saving">
+            <span class="spinner-sm" *ngIf="saving"></span>
+            {{ saving ? 'جاري الحفظ...' : (isEditMode ? 'حفظ التعديلات' : 'إضافة الموظف') }}
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>

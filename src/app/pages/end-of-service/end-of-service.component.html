@@ -1,0 +1,56 @@
+<div class="page" dir="rtl">
+  <div class="page-header">
+    <div>
+      <h1>حساب نهاية الخدمة</h1>
+      <p>احتساب مكافأة نهاية الخدمة للموظفين</p>
+    </div>
+  </div>
+
+  <!-- Calculator Card -->
+  <div class="calc-card">
+    <h3>اختر الموظف</h3>
+    <p>اختر الموظف لحساب مكافأة نهاية الخدمة المستحقة له</p>
+
+    <div class="form-row">
+      <div class="form-group">
+        <label>الموظف</label>
+        <select [(ngModel)]="selectedEmployeeId" [disabled]="loadingEmployees">
+          <option [value]="null">-- اختر الموظف --</option>
+          <option *ngFor="let emp of employees" [value]="emp.id">{{ emp.name }}</option>
+        </select>
+      </div>
+      <div class="calc-action">
+        <button class="btn btn-primary" (click)="calculate()" [disabled]="!selectedEmployeeId || loading">
+          <span class="spinner-sm" *ngIf="loading"></span>
+          <svg *ngIf="!loading" xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="3" width="20" height="14" rx="2" ry="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>
+          {{ loading ? 'جاري الحساب...' : 'احتساب المكافأة' }}
+        </button>
+      </div>
+    </div>
+
+    <div class="alert alert-error" *ngIf="errorMessage">{{ errorMessage }}</div>
+  </div>
+
+  <!-- Result -->
+  <div class="result-card" *ngIf="result">
+    <div class="result-header">
+      <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg>
+      <h3>نتيجة الحساب</h3>
+    </div>
+
+    <div class="emp-info" *ngIf="getSelectedEmployee() as emp">
+      <div class="emp-avatar-lg">{{ emp.name?.charAt(0) }}</div>
+      <div>
+        <p class="emp-name-lg">{{ emp.name }}</p>
+        <p class="emp-hire">تاريخ التوظيف: {{ emp.hireDate | date:'dd/MM/yyyy' }}</p>
+      </div>
+    </div>
+
+    <div class="result-grid">
+      <div class="result-item" *ngFor="let key of getResultKeys()">
+        <span class="result-label">{{ getLabel(key) }}</span>
+        <span class="result-value">{{ formatValue(key, result![key]) }}</span>
+      </div>
+    </div>
+  </div>
+</div>

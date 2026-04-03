@@ -1,0 +1,94 @@
+<div class="login-page">
+  <!-- Hero Panel -->
+  <div class="login-hero">
+    <div class="hero-overlay"></div>
+    <div class="hero-content">
+      <div class="hero-logo">
+        <svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+      </div>
+      <h1>نظام إدارة الموارد البشرية</h1>
+      <p>منصة متكاملة لإدارة الموظفين والرواتب والحضور</p>
+      <div class="hero-features">
+        <div class="feature-item">
+          <span class="feature-icon">👥</span>
+          <span>إدارة الموظفين</span>
+        </div>
+        <div class="feature-item">
+          <span class="feature-icon">💰</span>
+          <span>كشف الرواتب</span>
+        </div>
+        <div class="feature-item">
+          <span class="feature-icon">⚠️</span>
+          <span>تنبيهات الإقامة</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Form Panel -->
+  <div class="login-form-panel">
+    <div class="form-container">
+      <div class="form-header">
+        <h2>مرحباً بك</h2>
+        <p>قم بتسجيل الدخول للوصول إلى لوحة التحكم</p>
+      </div>
+
+      <form [formGroup]="loginForm" (ngSubmit)="onSubmit()" novalidate>
+        <!-- Error Alert -->
+        <div class="alert alert-error" *ngIf="errorMessage">
+          <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+          {{ errorMessage }}
+        </div>
+
+        <!-- Username -->
+        <div class="form-group">
+          <label for="Username">اسم المستخدم</label>
+          <input
+            id="Username"
+            type="text"
+            formControlName="Username"
+            placeholder="أدخل اسم المستخدم"
+            [class.is-invalid]="Username?.invalid && Username?.touched"
+          />
+          <div class="invalid-feedback" *ngIf="Username?.invalid && Username?.touched">
+            <span *ngIf="Username?.errors?.['required']">اسم المستخدم مطلوب</span>
+            <span *ngIf="Username?.errors?.['minlength']">يجب أن يكون حرفين على الأقل</span>
+          </div>
+        </div>
+
+        <!-- Password -->
+        <div class="form-group">
+          <label for="password">كلمة المرور</label>
+          <div class="input-with-icon">
+            <input
+              id="password"
+              [type]="showPassword ? 'text' : 'password'"
+              formControlName="Password"
+              placeholder="أدخل كلمة المرور"
+              [class.is-invalid]="Password?.invalid && Password?.touched"
+            />
+            <button type="button" class="toggle-password" (click)="togglePassword()">
+              <svg *ngIf="!showPassword" xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+              <svg *ngIf="showPassword" xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"/><line x1="1" y1="1" x2="23" y2="23"/></svg>
+            </button>
+          </div>
+          <div class="invalid-feedback" *ngIf="Password?.invalid && Password?.touched">
+            <span *ngIf="Password?.errors?.['required']">كلمة المرور مطلوبة</span>
+            <span *ngIf="Password?.errors?.['minlength']">يجب أن تكون 4 أحرف على الأقل</span>
+          </div>
+        </div>
+
+        <!-- Submit -->
+        <button type="submit" class="btn btn-primary btn-full" [disabled]="loading">
+          <span class="spinner" *ngIf="loading"></span>
+          <svg *ngIf="!loading" xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/><polyline points="10 17 15 12 10 7"/><line x1="15" y1="12" x2="3" y2="12"/></svg>
+          {{ loading ? 'جاري تسجيل الدخول...' : 'تسجيل الدخول' }}
+        </button>
+      </form>
+
+      <div class="form-footer">
+        <p>ليس لديك حساب؟ <a routerLink="/auth/register">إنشاء حساب جديد</a></p>
+      </div>
+    </div>
+  </div>
+</div>

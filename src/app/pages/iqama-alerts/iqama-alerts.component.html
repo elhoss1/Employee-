@@ -1,0 +1,80 @@
+<div class="page" dir="rtl">
+  <div class="page-header">
+    <div>
+      <h1>تنبيهات الإقامة</h1>
+      <p>متابعة تواريخ انتهاء إقامة الموظفين</p>
+    </div>
+  </div>
+
+  <div class="loading-state" *ngIf="loading">
+    <div class="spinner"></div>
+    <p>جاري التحميل...</p>
+  </div>
+
+  <ng-container *ngIf="!loading">
+    <!-- Summary -->
+    <div class="summary-grid">
+      <div class="summary-card expired">
+        <span class="summary-num">{{ expiredCount }}</span>
+        <span class="summary-label">إقامة منتهية</span>
+      </div>
+      <div class="summary-card critical">
+        <span class="summary-num">{{ criticalCount }}</span>
+        <span class="summary-label">تنتهي خلال 30 يوم</span>
+      </div>
+      <div class="summary-card warning">
+        <span class="summary-num">{{ warningCount }}</span>
+        <span class="summary-label">تنتهي خلال 90 يوم</span>
+      </div>
+      <div class="summary-card total">
+        <span class="summary-num">{{ alerts.length }}</span>
+        <span class="summary-label">إجمالي التنبيهات</span>
+      </div>
+    </div>
+
+    <!-- Table -->
+    <div class="table-card">
+      <div class="table-wrapper">
+        <table class="data-table" *ngIf="alerts.length > 0; else noAlerts">
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>اسم الموظف</th>
+              <th>تاريخ انتهاء الإقامة</th>
+              <th>الأيام المتبقية</th>
+              <th>الحالة</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let emp of alerts; let i = index">
+              <td class="row-num">{{ i + 1 }}</td>
+              <td>
+                <div class="emp-name">
+                  <div class="emp-avatar">{{ emp.name?.charAt(0) }}</div>
+                  {{ emp.name }}
+                </div>
+              </td>
+              <td>{{ emp.iqamaExpiryDate | date:'dd/MM/yyyy' }}</td>
+              <td>
+                <span class="days-badge" [class]="getStatusClass(getDaysUntilExpiry(emp.iqamaExpiryDate))">
+                  {{ getDaysUntilExpiry(emp.iqamaExpiryDate) <= 0 ? 'منتهية' : getDaysUntilExpiry(emp.iqamaExpiryDate) + ' يوم' }}
+                </span>
+              </td>
+              <td>
+                <span class="status-badge" [class]="getStatusClass(getDaysUntilExpiry(emp.iqamaExpiryDate))">
+                  {{ getStatusLabel(getDaysUntilExpiry(emp.iqamaExpiryDate)) }}
+                </span>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+        <ng-template #noAlerts>
+          <div class="empty-state success">
+            <svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><polyline points="20 6 9 17 4 12"/></svg>
+            <p>لا توجد تنبيهات إقامة حالياً</p>
+          </div>
+        </ng-template>
+      </div>
+    </div>
+  </ng-container>
+</div>

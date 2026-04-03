@@ -1,0 +1,95 @@
+<div class="page" dir="rtl">
+  <div class="page-header">
+    <div>
+      <h1>كشف الرواتب</h1>
+      <p>توليد وعرض كشف رواتب الموظفين</p>
+    </div>
+  </div>
+
+  <!-- Generate Panel -->
+  <div class="generate-card">
+    <div class="generate-info">
+      <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="1" y="4" width="22" height="16" rx="2" ry="2"/><line x1="1" y1="10" x2="23" y2="10"/></svg>
+      <div>
+        <h3>توليد كشف الرواتب</h3>
+        <p>اختر الشهر والسنة لتوليد كشف الرواتب</p>
+      </div>
+    </div>
+
+    <div class="generate-controls">
+      <select [(ngModel)]="selectedMonth">
+        <option *ngFor="let m of months" [value]="m.value">{{ m.label }}</option>
+      </select>
+      <select [(ngModel)]="selectedYear">
+        <option *ngFor="let y of years" [value]="y">{{ y }}</option>
+      </select>
+      <button class="btn btn-primary" (click)="generatePayroll()" [disabled]="generating">
+        <span class="spinner-sm" *ngIf="generating"></span>
+        <svg *ngIf="!generating" xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+        {{ generating ? 'جاري التوليد...' : 'توليد الكشف' }}
+      </button>
+    </div>
+  </div>
+
+  <!-- Alerts -->
+  <div class="alert alert-success" *ngIf="successMessage">
+    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg>
+    {{ successMessage }}
+  </div>
+  <div class="alert alert-error" *ngIf="errorMessage">{{ errorMessage }}</div>
+
+  <!-- Loading -->
+  <div class="loading-state" *ngIf="loading">
+    <div class="spinner"></div>
+    <p>جاري تحميل كشف الرواتب...</p>
+  </div>
+
+  <!-- Table -->
+  <div class="table-card" *ngIf="!loading">
+    <!-- Summary -->
+    <div class="table-summary" *ngIf="payrollRecords.length > 0">
+      <span>إجمالي عدد الموظفين: <strong>{{ payrollRecords.length }}</strong></span>
+      <span>إجمالي الرواتب: <strong>{{ getTotalSalaries() | number }} ر.س</strong></span>
+    </div>
+
+    <div class="table-wrapper">
+      <table class="data-table" *ngIf="payrollRecords.length > 0; else noData">
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>اسم الموظف</th>
+            <th>الراتب الأساسي</th>
+            <th>بدل الحضور</th>
+            <th>الخصومات</th>
+            <th>صافي الراتب</th>
+            <th>الشهر</th>
+            <th>السنة</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let rec of payrollRecords; let i = index">
+            <td class="row-num">{{ i + 1 }}</td>
+            <td>
+              <div class="emp-name">
+                <div class="emp-avatar">{{ rec.employeeName?.charAt(0) || '#' }}</div>
+                {{ rec.employeeName || 'موظف #' + rec.employeeId }}
+              </div>
+            </td>
+            <td>{{ rec.baseSalary || rec.salary | number }} ر.س</td>
+            <td>{{ rec.attendanceBonus || 0 | number }} ر.س</td>
+            <td class="deduction">{{ rec.deductions || 0 | number }} ر.س</td>
+            <td class="net-salary">{{ rec.netSalary || rec.salary | number }} ر.س</td>
+            <td>{{ rec.month ? getMonthLabel(rec.month) : rec.month }}</td>
+            <td>{{ rec.year }}</td>
+          </tr>
+        </tbody>
+      </table>
+      <ng-template #noData>
+        <div class="empty-state">
+          <svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="1" y="4" width="22" height="16" rx="2" ry="2"/><line x1="1" y1="10" x2="23" y2="10"/></svg>
+          <p>لا توجد بيانات رواتب. قم بتوليد كشف الرواتب أولاً.</p>
+        </div>
+      </ng-template>
+    </div>
+  </div>
+</div>
